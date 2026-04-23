@@ -8,15 +8,23 @@ A beginner-to-intermediate **full-stack web application** built with **Python (F
 
 ## 📸 Screenshots
 
-> Add screenshots of your running app here after setup.
+## Screenshots
 
-| Home Page | Cart Page | Order Success |
-|-----------|-----------|---------------|
-| _(screenshot)_ | _(screenshot)_ | _(screenshot)_ |
+### Home Page
+![Home Page](screenshots/home.png)
 
-| Checkout | Admin Panel |
-|----------|-------------|
-| _(screenshot)_ | _(screenshot)_ |
+### Cart Page
+![Cart Page](screenshots/cart.png)
+
+### Checkout Page
+![Checkout Page](screenshots/checkout.png)
+
+### Order Success
+![Order Success](screenshots/order.png)
+
+### Admin Panel
+![Admin Panel](screenshots/admin.png)
+
 
 ---
 
