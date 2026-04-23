@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed! — FoodRush{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+
+        <!-- Success Banner -->
+        <div class="success-banner text-center">
+          <div class="success-icon-wrap">
+            <div class="success-circle">
+              <i class="bi bi-check-lg"></i>
+            </div>
+          </div>
+          <h2 class="success-title mt-4">Order Placed!</h2>
+          <p class="success-subtitle">
+            Thank you, <strong>{{ order.customer_name }}</strong>!
+            Your food is being prepared and will be delivered soon. 🚀
+          </p>
+          <div class="order-id-badge">
+            Order #<strong>{{ "%04d"|format(order.id) }}</strong>
+          </div>
+        </div>
+
+        <!-- Order Details Card -->
+        <div class="success-details-card mt-4">
+
+          <!-- Delivery Info -->
+          <div class="success-section">
+            <h6 class="success-section-title">
+              <i class="bi bi-geo-alt-fill me-2 text-accent"></i>Delivering to
+            </h6>
+            <p class="success-address">{{ order.address }}</p>
+          </div>
+
+          <hr class="success-divider" />
+
+          <!-- Items Ordered -->
+          <div class="success-section">
+            <h6 class="success-section-title">
+              <i class="bi bi-bag-check-fill me-2 text-accent"></i>Items Ordered
+            </h6>
+            <div class="success-items-list">
+              {% for item in items %}
+              <div class="success-item-row">
+                <span class="success-item-qty">× {{ item.quantity }}</span>
+                <span class="success-item-name">{{ item.food_name }}</span>
+                <span class="success-item-price">${{ "%.2f"|format(item.price * item.quantity) }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <hr class="success-divider" />
+
+          <!-- Totals -->
+          <div class="success-section">
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span>${{ "%.2f"|format(order.total) }}</span>
+            </div>
+            <div class="summary-line">
+              <span>Delivery</span>
+              <span class="text-success">Free</span>
+            </div>
+            <div class="summary-line">
+              <span>Tax (10%)</span>
+              <span>${{ "%.2f"|format(order.total * 0.10) }}</span>
+            </div>
+            <div class="summary-line summary-total mt-2">
+              <strong>Total Charged</strong>
+              <strong class="text-accent">${{ "%.2f"|format(order.total * 1.10) }}</strong>
+            </div>
+          </div>
+
+          <!-- Placed at -->
+          <div class="order-timestamp text-center mt-3">
+            <i class="bi bi-clock me-1"></i>
+            Placed at {{ order.created_at }}
+          </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+          <a href="{{ url_for('home') }}" class="btn btn-hero">
+            <i class="bi bi-bag-plus me-2"></i>Order Again
+          </a>
+          <a href="{{ url_for('admin') }}" class="btn btn-continue">
+            <i class="bi bi-list-ul me-2"></i>View All Orders
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Trigger confetti effect on page load
+  (function() {
+    const colors = ['#FF6B35', '#FFD700', '#28a745', '#17a2b8', '#e83e8c'];
+    for (let i = 0; i < 60; i++) {
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti-piece');
+      confetti.style.cssText = `
+        position: fixed;
+        width: ${Math.random() * 10 + 6}px;
+        height: ${Math.random() * 10 + 6}px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        left: ${Math.random() * 100}vw;
+        top: -20px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+        opacity: ${Math.random() * 0.8 + 0.2};
+        animation: confettiFall ${Math.random() * 2 + 2}s linear ${Math.random() * 1}s forwards;
+        z-index: 9999;
+        pointer-events: none;
+      `;
+      document.body.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 4000);
+    }
+  })();
+</script>
+{% endblock %}

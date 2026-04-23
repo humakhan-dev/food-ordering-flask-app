@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — FoodRush{% endblock %}
+
+{% block content %}
+<div class="page-header-bar admin-header">
+  <div class="container">
+    <h1 class="page-header-title">
+      <i class="bi bi-shield-check me-2"></i>Admin Panel
+    </h1>
+    <p class="page-header-sub">Manage your menu and review orders.</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+
+    <!-- Admin Tab Navigation -->
+    <ul class="nav admin-tabs mb-4" id="adminTabs" role="tablist">
+      <li class="nav-item">
+        <button class="admin-tab active" id="menu-tab"
+                data-bs-toggle="tab" data-bs-target="#menuTab"
+                type="button" role="tab">
+          <i class="bi bi-grid me-2"></i>Menu Items ({{ foods|length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="admin-tab" id="add-tab"
+                data-bs-toggle="tab" data-bs-target="#addTab"
+                type="button" role="tab">
+          <i class="bi bi-plus-circle me-2"></i>Add New Item
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="admin-tab" id="orders-tab"
+                data-bs-toggle="tab" data-bs-target="#ordersTab"
+                type="button" role="tab">
+          <i class="bi bi-receipt me-2"></i>Orders ({{ orders|length }})
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- ── Tab 1: Menu Items ─────────────────────────────── -->
+      <div class="tab-pane fade show active" id="menuTab" role="tabpanel">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <span>All Menu Items</span>
+            <input type="text" id="menuSearch" class="admin-search"
+                   placeholder="Search items…" />
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table" id="menuTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for food in foods %}
+                <tr>
+                  <td class="text-muted small">{{ food.id }}</td>
+                  <td>
+                    <img src="{{ food.image }}" alt="{{ food.name }}"
+                         class="admin-thumb"
+                         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=60'" />
+                  </td>
+                  <td class="fw-medium">{{ food.name }}</td>
+                  <td><span class="category-pill">{{ food.category }}</span></td>
+                  <td class="text-accent fw-bold">${{ "%.2f"|format(food.price) }}</td>
+                  <td>
+                    <form action="{{ url_for('delete_food', food_id=food.id) }}" method="POST"
+                          onsubmit="return confirm('Delete {{ food.name }}?')">
+                      <button type="submit" class="btn btn-sm btn-delete">
+                        <i class="bi bi-trash me-1"></i>Delete
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4">
+                    No food items yet. Add one using the "Add New Item" tab.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab 2: Add New Food Item ──────────────────────── -->
+      <div class="tab-pane fade" id="addTab" role="tabpanel">
+        <div class="admin-card" style="max-width: 600px;">
+          <div class="admin-card-header">
+            <span><i class="bi bi-plus-circle me-2"></i>Add a New Food Item</span>
+          </div>
+          <div class="p-4">
+            <form action="{{ url_for('admin') }}" method="POST" id="addFoodForm">
+
+              <div class="mb-3">
+                <label for="name" class="form-label">Food Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control custom-input" id="name" name="name"
+                       placeholder="e.g. Spicy Chicken Burger" required />
+              </div>
+
+              <div class="mb-3">
+                <label for="price" class="form-label">Price (USD) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text admin-input-addon">$</span>
+                  <input type="number" class="form-control custom-input" id="price" name="price"
+                         placeholder="0.00" step="0.01" min="0.01" required />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="category" class="form-label">Category</label>
+                <select class="form-select custom-input" id="category" name="category">
+                  <option value="Pizza">🍕 Pizza</option>
+                  <option value="Burger">🍔 Burger</option>
+                  <option value="Pasta">🍝 Pasta</option>
+                  <option value="Wraps">🌯 Wraps</option>
+                  <option value="Salads">🥗 Salads</option>
+                  <option value="Drinks">🥤 Drinks</option>
+                  <option value="Desserts">🍰 Desserts</option>
+                  <option value="Main" selected>🍽️ Main</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label for="image" class="form-label">Image URL <span class="text-danger">*</span></label>
+                <input type="url" class="form-control custom-input" id="image" name="image"
+                       placeholder="https://images.unsplash.com/…" required />
+                <div class="form-text">
+                  Use a direct image URL. Try <a href="https://unsplash.com" target="_blank">Unsplash</a>
+                  for free high-quality food photos.
+                </div>
+              </div>
+
+              <!-- Live Image Preview -->
+              <div id="imagePreviewWrap" class="mb-4 d-none">
+                <label class="form-label">Preview</label>
+                <img id="imagePreview" src="" alt="Preview"
+                     class="admin-preview-img" />
+              </div>
+
+              <button type="submit" class="btn btn-place-order w-100">
+                <i class="bi bi-plus-circle me-2"></i>Add to Menu
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab 3: Recent Orders ──────────────────────────── -->
+      <div class="tab-pane fade" id="ordersTab" role="tabpanel">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <span>Recent Orders</span>
+          </div>
+
+          {% if orders %}
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Address</th>
+                  <th>Total (incl. tax)</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in orders %}
+                <tr>
+                  <td><span class="order-id-pill">#{{ "%04d"|format(order.id) }}</span></td>
+                  <td class="fw-medium">{{ order.customer_name }}</td>
+                  <td class="text-muted small">{{ order.address }}</td>
+                  <td class="text-accent fw-bold">${{ "%.2f"|format(order.total * 1.10) }}</td>
+                  <td class="text-muted small">{{ order.created_at }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            No orders have been placed yet.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+  </div>
+</section>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  // Live image URL preview
+  const imageInput   = document.getElementById('image');
+  const previewWrap  = document.getElementById('imagePreviewWrap');
+  const previewImg   = document.getElementById('imagePreview');
+
+  if (imageInput) {
+    imageInput.addEventListener('input', function() {
+      const url = this.value.trim();
+      if (url) {
+        previewImg.src = url;
+        previewWrap.classList.remove('d-none');
+        previewImg.onerror = () => previewWrap.classList.add('d-none');
+      } else {
+        previewWrap.classList.add('d-none');
+      }
+    });
+  }
+
+  // Menu search filter
+  const searchInput = document.getElementById('menuSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const term = this.value.toLowerCase();
+      document.querySelectorAll('#menuTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+      });
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Checkout — FoodRush{% endblock %}
+
+{% block content %}
+<div class="page-header-bar">
+  <div class="container">
+    <h1 class="page-header-title"><i class="bi bi-credit-card me-2"></i>Checkout</h1>
+    <p class="page-header-sub">Just one more step — you're almost there!</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- ── Delivery Details Form ─────────────────────────── -->
+      <div class="col-lg-7">
+        <div class="checkout-form-card">
+
+          <h5 class="form-section-title">
+            <i class="bi bi-person-circle me-2"></i>Delivery Details
+          </h5>
+
+          <form action="{{ url_for('checkout') }}" method="POST" id="checkoutForm" novalidate>
+
+            <div class="mb-4">
+              <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+              <div class="input-group-custom">
+                <i class="bi bi-person input-icon"></i>
+                <input type="text" class="form-control custom-input" id="name" name="name"
+                       placeholder="e.g. John Smith" required
+                       value="{{ request.form.get('name', '') }}" />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="address" class="form-label">Delivery Address <span class="text-danger">*</span></label>
+              <div class="input-group-custom">
+                <i class="bi bi-geo-alt input-icon top-icon"></i>
+                <textarea class="form-control custom-input" id="address" name="address"
+                          rows="3" placeholder="House / Flat no., Street, City, Postcode"
+                          required>{{ request.form.get('address', '') }}</textarea>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="phone" class="form-label">Phone Number <span class="text-muted">(optional)</span></label>
+              <div class="input-group-custom">
+                <i class="bi bi-telephone input-icon"></i>
+                <input type="tel" class="form-control custom-input" id="phone" name="phone"
+                       placeholder="+1 555 000 0000"
+                       value="{{ request.form.get('phone', '') }}" />
+              </div>
+            </div>
+
+            <!-- Delivery Note -->
+            <div class="delivery-note mb-4">
+              <i class="bi bi-lightning-charge-fill me-2 text-warning"></i>
+              Estimated delivery: <strong>25–35 minutes</strong> after confirmation.
+            </div>
+
+            <button type="submit" class="btn btn-place-order w-100">
+              <i class="bi bi-check2-circle me-2"></i>Place Order
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- ── Order Summary ─────────────────────────────────── -->
+      <div class="col-lg-5">
+        <div class="order-summary-card">
+          <h5 class="summary-title">
+            <i class="bi bi-receipt me-2"></i>Order Summary
+          </h5>
+
+          <div class="checkout-items-list">
+            {% for key, item in cart_items.items() %}
+            <div class="checkout-item-row">
+              <span class="checkout-item-qty">× {{ item.quantity }}</span>
+              <span class="checkout-item-name">{{ item.name }}</span>
+              <span class="checkout-item-price">${{ "%.2f"|format(item.price * item.quantity) }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <hr class="summary-divider" />
+
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <span>${{ "%.2f"|format(total) }}</span>
+          </div>
+          <div class="summary-line">
+            <span>Delivery</span>
+            <span class="text-success">Free</span>
+          </div>
+          <div class="summary-line">
+            <span>Tax (10%)</span>
+            <span>${{ "%.2f"|format(total * 0.10) }}</span>
+          </div>
+
+          <hr class="summary-divider" />
+
+          <div class="summary-line summary-total">
+            <strong>Grand Total</strong>
+            <strong class="text-accent">${{ "%.2f"|format(total * 1.10) }}</strong>
+          </div>
+
+          <a href="{{ url_for('cart') }}" class="btn btn-continue w-100 mt-3">
+            <i class="bi bi-pencil me-2"></i>Edit Cart
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Simple client-side validation before submit
+  document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    const name    = document.getElementById('name').value.trim();
+    const address = document.getElementById('address').value.trim();
+    if (!name || !address) {
+      e.preventDefault();
+      alert('Please fill in your name and delivery address.');
+    }
+  });
+</script>
+{% endblock %}
